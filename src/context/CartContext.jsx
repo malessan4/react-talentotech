@@ -1,5 +1,6 @@
 import { createContext, useContext, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { Modal } from "../components/Modal/Modal";
 
 //contexto
 const CartContext = createContext();
@@ -12,13 +13,15 @@ export const useCart = () => {
         throw new Error("useCart debe usarse dentro de un CartProvider");
     }
     return context;
-}
+};
 
 //proveedor
-
 export const CartProvider = ({ children }) => {
     const navigate = useNavigate();
     const [cart, setCart] = useState([]);
+    const [modal, setModal] = useState(null);
+
+    const closeModal = () => setModal(null);
 
     // verifica si hay algun item existente en el carrito
     const isInCart = (item) => {
@@ -26,22 +29,39 @@ export const CartProvider = ({ children }) => {
         return inCart;
     };
 
-
     // agrega item al carrito
     const addItem = (item) => {
         if (isInCart(item)) {
-            alert("El producto ya existe en el carrito")
+            setModal({
+                title: "Producto ya en el carrito",
+                message: `"${item.name}" ya está agregado en tu carrito.`,
+                confirmText: "Entendido",
+                confirmClass: "bg-primary",
+                onConfirm: closeModal,
+            });
             return;
         }
         setCart([...cart, item]);
-        alert("Producto agregado al carrito!");
+        setModal({
+            title: "Producto agregado",
+            message: `"${item.name}" fue agregado al carrito.`,
+            confirmText: "Aceptar",
+            confirmClass: "bg-success primary",
+            onConfirm: closeModal,
+        });
     };
 
     //Eliminar del carrito
     const removeItem = (id) => {
         const updateCart = cart.filter((element) => element.id !== id);
         setCart(updateCart);
-        alert("Producto eliminado");
+        setModal({
+            title: "Producto eliminado",
+            message: "El producto fue eliminado del carrito.",
+            confirmText: "Aceptar",
+            confirmClass: "bg-primary",
+            onConfirm: closeModal,
+        });
     };
 
     //Vacia el carrito
@@ -61,16 +81,34 @@ export const CartProvider = ({ children }) => {
 
     //Checkout
     const checkout = () => {
-        alert("Su compra ha sido realizada!");
         cleanCart();
-        navigate("/");
+        setModal({
+            title: "¡Compra realizada con éxito!",
+            message: "Gracias por tu compra. Te redirigimos a la tienda.",
+            confirmText: "Volver a la tienda",
+            confirmClass: "bg-success primary",
+            onConfirm: () => {
+                closeModal();
+                navigate("/");
+            },
+        });
     };
 
     const values = {
         cart, addItem, cleanCart, removeItem, getCartTotal, getTotalItems, checkout,
-    }
+    };
 
-
-    return <CartContext.Provider value={values}>{children}</CartContext.Provider>;
+    return (
+        <CartContext.Provider value={values}>
+            {children}
+            <Modal
+                isOpen={Boolean(modal)}
+                title={modal?.title}
+                message={modal?.message}
+                confirmText={modal?.confirmText}
+                confirmClass={modal?.confirmClass}
+                onConfirm={modal?.onConfirm}
+            />
+        </CartContext.Provider>
+    );
 };
-

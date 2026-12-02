@@ -4,6 +4,7 @@ import { ProductFormUI } from "./ProductFormUI";
 import { validateProduct } from "../../../utils/validateProducts";
 import { uploadImage } from "../../../services/uploadImage";
 import { createProduct, getProductById, updateProduct } from "../../../services/productsService";
+import { Modal } from "../../Modal/Modal";
 import "./ProductFormContainer.css";
 
 export const ProductFormContainer = () => {
@@ -13,6 +14,7 @@ export const ProductFormContainer = () => {
     const [loading, setLoading] = useState(false);
     const [errors, setErrors] = useState({});
     const [file, setFile] = useState(null);
+    const [showSuccessModal, setShowSuccessModal] = useState(false);
     const [product, setProduct] = useState({
         name: "",
         price: "",
@@ -81,8 +83,7 @@ export const ProductFormContainer = () => {
 
             if (isEdit) {
                 await updateProduct(id, productData);
-                alert("Producto actualizado con éxito");
-                navigate("/admin/dashboard", { replace: true });
+                setShowSuccessModal(true);
             } else {
                 const newId = await createProduct(productData);
                 setProduct({ name: "", price: "", category: "", description: "", image: "" });
@@ -96,15 +97,30 @@ export const ProductFormContainer = () => {
         }
     };
 
+    const handleCloseSuccessModal = () => {
+        setShowSuccessModal(false);
+        navigate("/admin/dashboard", { replace: true });
+    };
+
     return (
-        <ProductFormUI
-            product={product}
-            errors={errors}
-            loading={loading}
-            isEdit={isEdit}
-            onChange={handleChange}
-            onFileChange={handleFileChange}
-            onSubmit={handleSubmit}
-        />
+        <>
+            <ProductFormUI
+                product={product}
+                errors={errors}
+                loading={loading}
+                isEdit={isEdit}
+                onChange={handleChange}
+                onFileChange={handleFileChange}
+                onSubmit={handleSubmit}
+            />
+            <Modal
+                isOpen={showSuccessModal}
+                title="Producto actualizado"
+                message="Los cambios del producto se guardaron con éxito."
+                confirmText="Volver al panel"
+                confirmClass="bg-success primary"
+                onConfirm={handleCloseSuccessModal}
+            />
+        </>
     );
 };
