@@ -1,13 +1,14 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import { ProductFormUI } from "./ProductFormUI";
 import { validateProduct } from "../../../utils/validateProducts";
 import { uploadImage } from "../../../services/uploadImage";
-import { createProduct } from "../../../services/productsService";
-import "./ProductFormContainer.css"
-
+import { createProduct, getProductById, updateProduct } from "../../../services/productsService";
+import "./ProductFormContainer.css";
 
 export const ProductFormContainer = () => {
+    const { id } = useParams();
+    const isEdit = Boolean(id);
     const navigate = useNavigate();
     const [loading, setLoading] = useState(false);
     const [errors, setErrors] = useState({});
@@ -17,7 +18,28 @@ export const ProductFormContainer = () => {
         price: "",
         category: "",
         description: "",
+        image: "",
     });
+
+    useEffect(() => {
+        if (!id) return;
+
+        getProductById(id)
+            .then((data) => {
+                if (data) {
+                    setProduct({
+                        name: data.name || "",
+                        price: data.price ?? "",
+                        category: data.category || "",
+                        description: data.description || "",
+                        image: data.image || "",
+                    });
+                } else {
+                    setErrors({ general: "Producto no encontrado" });
+                }
+            })
+            .catch((error) => setErrors({ general: error.message }));
+    }, [id]);
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -25,18 +47,18 @@ export const ProductFormContainer = () => {
     };
 
     const handleFileChange = (e) => {
-        const file = e.target.files[0] || null;
-        setFile(file);
+        const selectedFile = e.target.files[0] || null;
+        setFile(selectedFile);
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
 
-        //modificamos los estados para el "loading mientras se procesa"
+        // modificamos los estados para el "loading mientras se procesa"
         setErrors({});
         setLoading(true);
 
-        //validamos inputs
+        // validamos inputs
         const newErrors = validateProduct({ ...product, file });
         if (Object.keys(newErrors).length > 0) {
             setErrors(newErrors);
@@ -45,28 +67,28 @@ export const ProductFormContainer = () => {
         }
 
         try {
-            //subimos la imagen
-            const imageUrl = await uploadImage(file);
+            // subimos la imagen solo si se seleccionó un archivo nuevo
+            const imageUrl = file ? await uploadImage(file) : product.image;
 
-            //Armamos el producto
+            // armamos el producto
             const productData = {
-                ...product,
+                name: product.name.trim(),
                 price: Number(product.price),
+                category: product.category.trim().toLowerCase(),
+                description: product.description.trim(),
                 image: imageUrl,
-
             };
 
-            //Funcion de alta
-
-            const id = await createProduct(productData)
-
-            //Vaciamos el formulario
-            setProduct({ name: "", price: "", category: "", description: "" });
-            setFile(null);
-
-            //Navegamos a la pagina de exitos
-            navigate(`/admin/product/success/${id}`, { replace: true });
-
+            if (isEdit) {
+                await updateProduct(id, productData);
+                alert("Producto actualizado con éxito");
+                navigate("/admin/dashboard", { replace: true });
+            } else {
+                const newId = await createProduct(productData);
+                setProduct({ name: "", price: "", category: "", description: "", image: "" });
+                setFile(null);
+                navigate(`/admin/product/success/${newId}`, { replace: true });
+            }
         } catch (error) {
             setErrors({ general: error.message });
         } finally {
@@ -74,16 +96,15 @@ export const ProductFormContainer = () => {
         }
     };
 
-
-
     return (
         <ProductFormUI
             product={product}
             errors={errors}
             loading={loading}
+            isEdit={isEdit}
             onChange={handleChange}
             onFileChange={handleFileChange}
             onSubmit={handleSubmit}
         />
     );
-}
+};

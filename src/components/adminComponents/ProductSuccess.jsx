@@ -12,8 +12,11 @@ export const ProductSuccess = () => {
             <p>Puede cargar otro haciendo click en el boton</p>
 
             <div className="success-actions">
-                <Link className="btn bg-success primary" to="/admin">
+                <Link className="btn bg-success primary" to="/admin/products/new">
                     Cargar otro producto
+                </Link>
+                <Link className="btn btn-secondary" to="/admin/dashboard">
+                    Volver al panel
                 </Link>
             </div>
         </section>

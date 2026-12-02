@@ -126,6 +126,17 @@ ul {
   box-shadow: 0 4px 12px rgba(220, 38, 38, 0.35);
 }
 
+.btn-secondary {
+  background: var(--primary);
+  color: #fff;
+}
+
+.btn-secondary:hover {
+  background: var(--primary-light);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(26, 26, 46, 0.25);
+}
+
 .btn:active {
   transform: translateY(0);
 }

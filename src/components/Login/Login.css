@@ -1,0 +1,98 @@
+/* ================================
+   ADMIN LOGIN PAGE
+   ================================ */
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+}
+
+.login-form {
+  max-width: 420px;
+  width: 100%;
+  background: var(--bg-card);
+  padding: 36px 32px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.login-form h2 {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--primary);
+  padding-bottom: 12px;
+  border-bottom: 3px solid var(--accent);
+  align-self: flex-start;
+  margin-bottom: 4px;
+}
+
+.login-form .form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.login-form label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.login-form input {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  color: var(--text);
+  background: #fff;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.login-form input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(233, 69, 96, 0.15);
+}
+
+.login-error {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--danger);
+  text-align: center;
+}
+
+.login-form .btn {
+  width: 100%;
+  padding: 14px;
+  font-size: 16px;
+  margin-top: 4px;
+}
+
+.login-back {
+  align-self: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-light);
+  transition: color var(--transition);
+}
+
+.login-back:hover {
+  color: var(--accent);
+}
+
+@media (max-width: 480px) {
+  .login-form {
+    padding: 28px 20px;
+  }
+
+  .login-form h2 {
+    font-size: 20px;
+  }
+}

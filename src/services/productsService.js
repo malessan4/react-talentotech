@@ -1,4 +1,4 @@
-import { addDoc, collection, doc, getDoc, getDocs, query, where } from "firebase/firestore";
+import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, query, updateDoc, where } from "firebase/firestore";
 import { db } from "../firebase/config";
 
 const productsRef = collection(db, "products");
@@ -84,4 +84,28 @@ export const createProduct = async (productData) => {
         throw error;
     }
 
+};
+
+//ACTUALIZAR PRODUCTO
+
+export const updateProduct = async (id, productData) => {
+    try {
+        const productRef = doc(productsRef, id);
+        await updateDoc(productRef, productData);
+    } catch (error) {
+        console.error("Error al actualizar producto:", error);
+        throw error;
+    }
+};
+
+//ELIMINAR PRODUCTO
+
+export const deleteProduct = async (id) => {
+    try {
+        const productRef = doc(productsRef, id);
+        await deleteDoc(productRef);
+    } catch (error) {
+        console.error("Error al eliminar producto:", error);
+        throw error;
+    }
 };
