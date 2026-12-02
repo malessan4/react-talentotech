@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../../context/AuthContext";
 import { deleteProduct, getProducts } from "../../../services/productsService";
+import { Modal } from "../../Modal/Modal";
 import "./Dashboard.css";
 
 export const Dashboard = () => {
@@ -9,6 +10,7 @@ export const Dashboard = () => {
     const [products, setProducts] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
+    const [productToDelete, setProductToDelete] = useState(null);
 
     useEffect(() => {
         getProducts()
@@ -17,16 +19,16 @@ export const Dashboard = () => {
             .finally(() => setLoading(false));
     }, []);
 
-    const handleDelete = async (id, name) => {
-        const confirmed = window.confirm(`¿Estás seguro de eliminar "${name}"?`);
-        if (!confirmed) return;
+    const handleConfirmDelete = async () => {
+        if (!productToDelete) return;
 
         try {
-            await deleteProduct(id);
-            setProducts((prev) => prev.filter((item) => item.id !== id));
-            alert("Producto eliminado con éxito");
+            await deleteProduct(productToDelete.id);
+            setProducts((prev) => prev.filter((item) => item.id !== productToDelete.id));
+            setProductToDelete(null);
         } catch (err) {
-            alert(`Error al eliminar el producto: ${err.message}`);
+            setError(`Error al eliminar el producto: ${err.message}`);
+            setProductToDelete(null);
         }
     };
 
@@ -91,7 +93,7 @@ export const Dashboard = () => {
                                     <button
                                         type="button"
                                         className="btn bg-delete primary"
-                                        onClick={() => handleDelete(product.id, product.name)}
+                                        onClick={() => setProductToDelete(product)}
                                     >
                                         🗑 Eliminar
                                     </button>
@@ -106,6 +108,20 @@ export const Dashboard = () => {
                 <h3>Ayuda</h3>
                 <p>Desde este panel podés cargar, modificar o eliminar los productos de la tienda.</p>
             </section>
+
+            <Modal
+                isOpen={Boolean(productToDelete)}
+                title="Eliminar producto"
+                message={
+                    productToDelete
+                        ? `¿Seguro que querés eliminar "${productToDelete.name}"? Esta acción no se puede deshacer.`
+                        : ""
+                }
+                confirmText="Eliminar"
+                confirmClass="bg-delete primary"
+                onConfirm={handleConfirmDelete}
+                onCancel={() => setProductToDelete(null)}
+            />
         </div>
     );
 };
